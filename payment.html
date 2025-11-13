@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Payments — E-Charge</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <script defer src="js/script.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrious@4.0.2/dist/qrious.min.js"></script>
+  <style>
+    /* Fix for back and logout buttons positioning */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 20px;
+      background: rgba(17,17,17,0.8);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.6);
+      backdrop-filter: blur(6px);
+    }
+    .header .back {
+      background: none;
+      border: none;
+      color: #1ed760;
+      font-size: 18px;
+      cursor: pointer;
+    }
+    .header .logout {
+      background: none;
+      border: none;
+      color: #1ed760;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    /* UPI QR Modal */
+    #upiModal {
+      display:none;
+      position:fixed;
+      top:0; left:0; width:100%; height:100%;
+      background:rgba(0,0,0,0.8);
+      justify-content:center;
+      align-items:center;
+      z-index:1000;
+      animation: fadeInModal 0.4s ease;
+    }
+    @keyframes fadeInModal {
+      0% { opacity:0; }
+      100% { opacity:1; }
+    }
+    #upiModalContent {
+      background:#111; padding:30px; border-radius:20px; text-align:center; position:relative;
+      box-shadow: 0 0 30px rgba(0,255,157,0.5);
+      transform: scale(0.8);
+      animation: popUp 0.4s forwards;
+    }
+    @keyframes popUp {
+      0% { transform: scale(0.8); opacity:0; }
+      100% { transform: scale(1); opacity:1; }
+    }
+    #upiModalContent canvas {
+      width:220px;
+      height:220px;
+      margin:20px 0;
+      border-radius:15px;
+      box-shadow:0 0 20px rgba(0,255,157,0.4);
+    }
+    #upiModalContent h3 {
+      color:#1ed760; margin-bottom:15px;
+      text-shadow: 0 0 8px #1ed760;
+    }
+    #upiModalContent .btn {
+      padding:12px 28px;
+      border-radius:12px;
+      border:none;
+      font-weight:bold;
+      background:#1ed760;
+      color:#000;
+      cursor:pointer;
+      box-shadow:0 0 12px rgba(30,215,96,0.5);
+      transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+    #upiModalContent .btn:hover {
+      transform:translateY(-3px);
+      background:#17c150;
+      box-shadow:0 0 28px rgba(30,215,96,0.9);
+    }
+
+    /* Payment Success Popup */
+    #successPopup {
+      display:none;
+      position:fixed;
+      top:0; left:0; width:100%; height:100%;
+      background:rgba(0,0,0,0.75);
+      justify-content:center;
+      align-items:center;
+      z-index:1001;
+    }
+    #successPopupContent {
+      background:#111;
+      padding:30px 40px;
+      border-radius:20px;
+      text-align:center;
+      box-shadow:0 0 30px rgba(0,255,157,0.6);
+      animation: popUp 0.4s forwards;
+      color:#1ed760;
+      font-size:22px;
+      font-weight:bold;
+    }
+    #successPopupContent button {
+      margin-top:20px;
+      padding:10px 25px;
+      border:none;
+      border-radius:12px;
+      background:#1ed760;
+      color:#000;
+      font-weight:bold;
+      cursor:pointer;
+      box-shadow:0 0 12px rgba(30,215,96,0.5);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    #successPopupContent button:hover {
+      transform:translateY(-3px);
+      box-shadow:0 0 28px rgba(30,215,96,0.9);
+    }
+  </style>
+</head>
+<body class="home-body">
+  <div class="app-wrap page fade-page">
+    <div class="header">
+      <button class="back" onclick="window.history.back()" style="transform: rotate(0deg);">&#8592; Back</button>
+
+      <div class="brand"><h1>Payments</h1></div>
+      <button class="logout" onclick="logout()">Logout</button>
+    </div>
+
+    <div class="payment-container">
+      <h2>Payments</h2>
+      <p class="small">Choose or add your payment method</p>
+
+      <div class="payment-cards">
+        <div class="pay-card">
+          <h3>Credit / Debit Card</h3>
+          <p class="small">Pay securely with your card</p>
+          <button class="btn" onclick="showSuccess()">Pay with Card</button>
+          <button class="btn" onclick="showSuccess()">Confirm & Pay</button>
+        </div>
+
+        <div class="pay-card">
+          <h3>UPI / Wallet</h3>
+          <p class="small">Pay easily using UPI ID or wallet</p>
+          <button class="btn" onclick="openUPIQR()">Pay via UPI</button>
+          <button class="btn" onclick="showSuccess()">Confirm & Pay</button>
+        </div>
+
+        <div class="pay-card">
+          <h3>Net Banking</h3>
+          <p class="small">Use your bank account to pay directly</p>
+          <button class="btn" onclick="showSuccess()">Net Banking</button>
+          <button class="btn" onclick="showSuccess()">Confirm & Pay</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- UPI QR Modal -->
+  <div id="upiModal">
+    <div id="upiModalContent">
+      <h3>Scan QR to Pay</h3>
+      <canvas id="upiQRCanvas" width="220" height="220"></canvas>
+      <button class="btn" onclick="closeUPIQR()">Done</button>
+    </div>
+  </div>
+
+  <!-- Payment Success Popup -->
+  <div id="successPopup">
+    <div id="successPopupContent">
+      Payment Successful! ✅
+      <br>
+      <button onclick="redirectStatus()">Continue</button>
+    </div>
+  </div>
+
+<script>
+  // Go back to previous page
+  function goBack() { window.history.back(); }
+
+  // Logout: clear user session and go to home
+  function logout() {
+    localStorage.removeItem('loggedInUser');
+    window.location.href = 'home.html';
+  }
+
+  // Open UPI QR Modal and generate random QR
+  function openUPIQR() {
+    let randomQR = 'UPI:PAY-' + Math.random().toString(36).substring(2,10).toUpperCase();
+    new QRious({
+      element: document.getElementById('upiQRCanvas'),
+      value: randomQR,
+      size: 220
+    });
+    document.getElementById('upiModal').style.display = 'flex';
+  }
+
+  // Close UPI QR Modal and redirect to status.html
+  function closeUPIQR() {
+    document.getElementById('upiModal').style.display = 'none';
+    window.location.href = 'status.html';
+  }
+
+  // Show Payment Success Popup
+  function showSuccess() {
+    document.getElementById('successPopup').style.display = 'flex';
+  }
+
+  // Redirect to status.html after success popup
+  function redirectStatus() {
+    document.getElementById('successPopup').style.display = 'none';
+    window.location.href = 'status.html';
+  }
+</script>
+</body>
+</html>

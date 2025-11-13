@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>E-Charge — Login</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <script defer src="js/script.js"></script>
+</head>
+<body class="login-page">
+  <div class="login-container">
+    <div class="logo">
+      <img src="images/mylogo.png" alt="E-Charge logo">
+    </div>
+
+    <h2 class="login-title">E-Charge</h2>
+    <p class="login-sub">Charge Smarter — Demo</p>
+
+    <form id="loginForm" onsubmit="return loginUser(event)">
+      <input id="username" class="input" type="text" placeholder="Email or username" autocomplete="username" required />
+      <input id="password" class="input" type="password" placeholder="Password" autocomplete="current-password" required />
+      <button class="btn" type="submit"><i class="fa-solid fa-right-to-bracket"></i> Login</button>
+    </form>
+
+    <button class="demo-btn" onclick="tryDemo()">Try demo</button>
+    <p class="hint">Use any username + password with at least one letter or number to login.</p>
+  </div>
+
+  <script>
+    function loginUser(event) {
+      event.preventDefault();
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value.trim();
+      if (username && password && /[A-Za-z0-9]/.test(username + password)) {
+        localStorage.setItem('loggedInUser', username);
+        window.location.href = 'home.html';
+      } else {
+        alert('Please enter a valid username and password (letters or numbers).');
+      }
+      return false;
+    }
+
+    function tryDemo() {
+      localStorage.setItem('loggedInUser', 'DemoUser');
+      window.location.href = 'home.html';
+    }
+  </script>
+</body>
+</html>

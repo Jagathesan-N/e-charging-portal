@@ -1,0 +1,502 @@
+:root{
+  --bg:#040405;
+  --card:#0e1114;
+  --muted:#98a2b3;
+  --neon:#00ff88;
+  --accent:#b78cff;
+  --glass: rgba(255,255,255,0.03);
+}
+
+/* base */
+*{box-sizing:border-box;font-family:Inter, Poppins, system-ui, sans-serif;-webkit-font-smoothing:antialiased;}
+html,body{height:100%;margin:0;background:linear-gradient(180deg,#020203 0%, #07080a 100%);color:#e6eef5;font-size:15px;}
+/* Home background image + minimal brightening (only this block - nothing else changed) */
+.home-body {
+  position: relative;
+  min-height: 100vh;
+  /* use the jpg you saved in images/ folder */
+  background: url("../images/home-box-bg.jpg") no-repeat center center/cover;
+  background-size: cover;
+  background-position: center;
+  color: #fff;
+  overflow: hidden;
+}
+
+/* subtle brightening without darkening the picture */
+.home-body::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  /* very light white layer to brighten; change alpha if needed */
+  background: rgba(255,255,255,0.06);
+  /* blend with the photo to boost perceived brightness while keeping colors */
+  mix-blend-mode: screen;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ensure app content sits above background */
+.app-wrap {
+  position: relative;
+  z-index: 1;
+}
+
+
+/* Make sure your main container stays above the background */
+.app-wrap {
+  position: relative;
+  z-index: 1;
+}
+
+
+/* wrapper */
+.app-wrap{max-width:430px;margin:12px auto;background:transparent;border-radius:18px;overflow:hidden;padding-bottom:90px;}
+
+/* header */
+.header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:linear-gradient(90deg, rgba(255,255,255,0.02), transparent);border-bottom:1px solid rgba(255,255,255,0.03);backdrop-filter: blur(6px)}
+.brand{display:flex;align-items:center;gap:12px}
+.brand img{width:48px;height:48px;border-radius:12px;background:var(--card);padding:8px;box-shadow: 0 6px 18px rgba(183,140,255,0.06) inset}
+.brand h1{font-size:18px;margin:0;color:var(--neon)}
+.page{padding:12px}
+.small{font-size:13px;color:var(--muted)}
+
+/* hero */
+.hero{display:flex;gap:12px;padding:14px;border-radius:14px;background:linear-gradient(180deg, rgba(0,255,136,0.03), rgba(183,140,255,0.02));align-items:center;box-shadow:0 6px 20px rgba(0,0,0,0.6);transition:transform .18s}
+.hero:hover{transform:translateY(-6px)}
+.ev-icon{width:92px;border-radius:12px;background:var(--card);padding:10px;}
+
+/* grid */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:14px;border-radius:12px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,0.6);cursor:pointer;transition:transform .18s, box-shadow .18s}
+.card:hover{transform:translateY(-8px);box-shadow:0 18px 40px rgba(167,103,255,0.06)}
+.card i{font-size:24px;color:var(--accent)}
+
+/* station list */
+.station-list{margin-top:14px}
+.station{display:flex;justify-content:space-between;align-items:center;padding:12px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.00));border-radius:12px;margin-bottom:10px;border:1px solid rgba(255,255,255,0.02)}
+
+/* book button */
+.book-btn{background:transparent;border:1px solid rgba(0,255,136,0.14);padding:8px 12px;border-radius:10px;color:var(--neon);cursor:pointer;transition:all .12s}
+.book-btn:hover{transform:translateY(-3px);background:rgba(0,255,136,0.02)}
+
+/* bottom nav */
+.bottom-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;width:92%;max-width:430px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.25));padding:10px;border-radius:16px;display:flex;justify-content:space-around;box-shadow:0 12px 40px rgba(0,0,0,0.6)}
+.nav-item{display:flex;flex-direction:column;align-items:center;font-size:12px;color:var(--muted);cursor:pointer}
+.nav-item.active{color:var(--neon);text-shadow:0 6px 18px rgba(0,255,136,0.06)}
+
+/* modal */
+.modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(0.95);width:92%;max-width:420px;background:var(--card);border-radius:16px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,0.6);z-index:120;opacity:0;pointer-events:none;transition:all .18s;}
+.modal.open{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+
+/* QR */
+.qr-box{text-align:center;padding:14px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.00));border-radius:12px}
+.hint{color:var(--muted);font-size:13px;margin-top:8px;text-align:center}
+
+/* circular */
+.circle-wrap{display:flex;justify-content:center;align-items:center;padding:18px}
+.circular{width:120px;height:120px;border-radius:50%;background: conic-gradient(var(--neon) 0% , var(--neon) 40%, rgba(255,255,255,0.04) 40%);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 30px rgba(0,0,0,0.6)}
+.circular .num{font-size:22px;color:var(--neon);font-weight:700}
+
+/* util */
+.sep{height:12px}
+.center{text-align:center}
+
+/* fade-in for page load */
+.fade-page{opacity:0;transform:translateY(10px);animation:pageIn .45s ease forwards .12s}
+@keyframes pageIn{to{opacity:1;transform:none;}}
+
+/* login styles (kept size like your screenshot, but enhanced) */
+.login-page{display:flex;align-items:center;justify-content:center;height:100vh;background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);background-size:cover}
+.login-container{width:350px;background:rgba(255,255,255,0.06);border-radius:24px;padding:34px;text-align:center;backdrop-filter:blur(8px);box-shadow:0 12px 36px rgba(0,0,0,0.6);border:1px solid rgba(255,255,255,0.06);animation:loginIn .6s ease both}
+.logo{width:110px;height:110px;margin:0 auto 18px;border-radius:22px;background:radial-gradient(circle at center,#00ff88,#b78cff);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 30px rgba(0,255,136,0.08)}
+.logo img{width:62px}
+.login-title{color:var(--neon);font-size:1.4rem;margin-bottom:6px}
+.login-sub{color:var(--muted);font-size:13px;margin-bottom:18px}
+.input{width:100%;padding:12px 14px;margin:8px 0;border-radius:10px;border:none;background:rgba(255,255,255,0.06);color:#fff;outline:none;font-size:14px;transition:box-shadow .12s,transform .08s}
+.input:focus{box-shadow:0 10px 30px rgba(167,103,255,0.06);transform:translateY(-2px)}
+.btn{width:100%;padding:12px;border-radius:12px;border:none;background:linear-gradient(90deg,var(--neon),var(--accent));color:#021014;font-weight:700;cursor:pointer;margin-top:12px;font-size:15px;box-shadow:0 12px 30px rgba(0,255,136,0.06);transition:transform .12s}
+.btn:active{transform:translateY(2px)}
+.demo-btn{margin-top:12px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.03);color:#ccc}
+
+/* small responsive */
+@media(min-width:900px){ .app-wrap{margin:24px auto} .login-page{height:100vh} }
+/* --- Payment section enhancement (keeps dark UI but visible) --- */
+.payment-container {
+  padding: 20px;
+  text-align: center;
+  background: rgba(255,255,255,0.03);
+  border-radius: 16px;
+  margin: 20px;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+}
+
+.payment-container h2 {
+  color: var(--neon);
+  margin-bottom: 8px;
+}
+
+.payment-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-top: 20px;
+}
+
+.pay-card {
+  background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(0,0,0,0.25));
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 14px;
+  padding: 18px;
+  text-align: left;
+  box-shadow: 0 10px 28px rgba(0,0,0,0.6);
+  transition: transform .18s, box-shadow .18s;
+}
+
+.pay-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 16px 36px rgba(0,255,136,0.08);
+}
+
+.pay-card h3 {
+  color: #fff;
+  margin: 0 0 4px;
+}
+
+.pay-card p {
+  margin: 0 0 10px;
+  color: var(--muted);
+}
+/* --- Booking + Status Enhancements --- */
+.booking-container,
+.status-container {
+  padding: 24px;
+  margin: 20px;
+  border-radius: 16px;
+  background: rgba(255,255,255,0.03);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+  text-align: center;
+}
+
+.booking-container h2,
+.status-container h2 {
+  color: var(--neon);
+  margin-bottom: 10px;
+}
+
+.booking-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 320px;
+  margin: 0 auto;
+}
+
+.booking-form label {
+  color: #ccc;
+  text-align: left;
+  font-size: 14px;
+}
+
+.booking-form input {
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.15);
+  background: rgba(255,255,255,0.08);
+  color: #fff;
+}
+
+.status-card {
+  padding: 18px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(0,0,0,0.25));
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 14px;
+  margin-top: 20px;
+  box-shadow: 0 10px 28px rgba(0,0,0,0.6);
+}
+
+.status-card h3 {
+  color: #fff;
+  margin: 6px 0 10px;
+}
+
+.status-info p {
+  color: var(--muted);
+  margin: 4px 0;
+}
+
+.progress-bar {
+  height: 8px;
+  width: 100%;
+  background: rgba(255,255,255,0.1);
+  border-radius: 6px;
+  overflow: hidden;
+  margin: 12px 0 16px;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--neon);
+  border-radius: 6px;
+  transition: width 0.5s;
+}
+.circular {
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  background: conic-gradient(var(--neon) 0% , rgba(255,255,255,0.05) 0%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.6);
+}
+
+.num {
+  font-size: 22px;
+  color: var(--neon);
+  font-weight: 700;
+}
+/* make all text inside the home box darker and more readable */
+.app-wrap,
+.app-wrap * {
+  color: #fff !important; /* pure white text for strong contrast */
+  text-shadow: 0 0 4px rgba(0, 0, 0, 0.6); /* subtle shadow to enhance readability */
+}
+/* make all text and icons inside the home box darker for white background */
+.app-wrap,
+.app-wrap * {
+  color: #000 !important;
+color: #111 !important; /* dark gray text for readability on white background */
+  text-shadow: none; /* remove any previous glow or shadow */
+}
+/* make the background image extremely dim (3x darker) */
+.home-body {
+  position: relative;
+}
+
+.home-body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.9); /* very strong dark overlay */
+  backdrop-filter: brightness(0.4); /* much darker brightness */
+  z-index: 0;
+}
+
+/* improve text visibility inside the home box */
+.app-wrap,
+.app-wrap * {
+  color: #f5f5f5 !important; /* light gray-white for visibility on dark background */
+  text-shadow: 0 0 6px rgba(0, 0, 0, 0.6); /* soft glow for better readability */
+}
+
+/* make headings stand out with accent color */
+.app-wrap h1,
+.app-wrap h2,
+.app-wrap h3,
+.app-wrap strong {
+  color: #00bcd4 !important; /* bright cyan accent, looks clean on dark background */
+  font-weight: 600;
+  text-shadow: 0 0 8px rgba(0, 0, 0, 0.8);
+}
+
+/* make 'Book' buttons darker for better visibility */
+.book-btn {
+  background: rgba(0, 0, 0, 0.4); /* darker background */
+  border: 1px solid rgba(0, 255, 136, 0.2);
+  color: var(--neon);
+  cursor: pointer;
+  padding: 8px 12px;
+  border-radius: 10px;
+  transition: all 0.12s;
+}
+
+.book-btn:hover {
+  background: rgba(0, 0, 0, 0.55); /* even darker on hover */
+  transform: translateY(-3px);
+}
+/* professional look for bottom navigation */
+.bottom-nav .nav-item {
+  color: #d1d1d1 !important; /* soft light gray */
+  text-shadow: none !important;
+  transition: color 0.3s ease;
+}
+
+/* slightly brighter color for the active page */
+.bottom-nav .nav-item.active {
+  color: #ffffff !important; /* pure white for the active one */
+  font-weight: 500;
+}
+/* professional electric blue color theme */
+
+/* logout button (sign-out icon) */
+.header .back i {
+  color: #3da9fc !important; /* clean blue */
+  transition: color 0.3s ease;
+}
+
+.header .back i:hover {
+  color: #1a7fd1 !important; /* slightly darker on hover */
+}
+
+/* "Book" buttons in Nearby Stations */
+.book-btn {
+  background-color: #3da9fc !important; /* electric blue */
+  color: #fff !important; /* white text */
+  border: none;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.book-btn:hover {
+  background-color: #1a7fd1 !important; /* darker hover effect */
+  transform: scale(1.03); /* small pop effect */
+}
+/* make the top navigation/header bar dark and professional */
+.header {
+  background: rgba(0, 0, 0, 0.85) !important; /* dark semi-transparent black */
+  backdrop-filter: blur(8px); /* smooth glassy blur effect */
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08); /* subtle border */
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4); /* slight depth */
+}
+/* make top header/navigation bar pure deep black */
+.header {
+  background: #000 !important; /* full black */
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.8); /* subtle depth shadow */
+  backdrop-filter: none !important;
+}
+/* make the top header/navigation bar twice as large */
+.header {
+  background: #000 !important; /* solid black */
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+  backdrop-filter: none !important;
+  padding: 36px 24px !important; /* doubled height */
+}
+
+/* adjust logo and text alignment for new size */
+.header .brand img {
+  width: 60px !important;
+  height: 60px !important;
+}
+
+.header .brand h1 {
+  font-size: 22px !important;
+}
+/* --- Adjust logout button placement and direction --- */
+.header {
+  justify-content: flex-start; /* keep header items on left */
+  gap: 12px; /* small spacing between logout and logo */
+}
+
+.header .back {
+  background: rgba(0, 0, 0, 0.5);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 10px;
+  cursor: pointer;
+  font-size: 16px;
+  transform: scaleX(-1); /* flip the arrow to point left */
+}
+
+.header .back:hover {
+  background: rgba(0, 0, 0, 0.7);
+}
+/* shift the brand section (logo + text) slightly to the right */
+.brand {
+  margin-left: 20px; /* adjust spacing as you like: 20px → 30px for more */
+}
+/* move only the logo image slightly toward the right corner */
+.brand {
+  position: relative;
+}
+
+.brand img {
+  position: absolute;
+  right: 20px; /* push it to the right corner, adjust value as needed */
+  top: 50%;
+  transform: translateY(-50%);
+}
+/* --- Header layout fix --- */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between; /* logout left, brand center, logo right */
+  padding: 0 16px;
+  height: 70px;
+  background: var(--bg);
+}
+
+/* Logout button */
+.header .back {
+  transform: scaleX(-1);
+  font-size: 20px;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+/* Center brand text */
+.brand {
+  flex: 1; /* take available space */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.brand-text h1 {
+  font-weight: 700; /* bold, clean */
+  color: var(--neon);
+}
+
+.brand-text .small {
+  color: var(--neon);
+}
+
+/* Logo on right */
+.brand-logo {
+  width: 48px;
+  height: 48px;
+}
+/* Only for charging/status page */
+.status-body {
+  background-image: url("../images/status-bg.png"); /* Your background image */
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  position: relative;
+  min-height: 100vh;
+  color: #fff;
+}
+
+.status-body::before {
+  content: "";
+  position: absolute;
+  top:0; left:0; right:0; bottom:0;
+  background: rgba(0,0,0,0.6); /* subtle overlay for readability */
+  z-index: 0;
+}
+
+.status-body > * {
+  position: relative;
+  z-index: 1;
+}
+.charging-icon {
+  font-size: 26px;
+  color: #00ff9d;
+  margin-top: 6px;
+  animation: blink 1.2s infinite;
+  text-shadow: none;           /* removed heavy glow */
+  filter: drop-shadow(0 0 2px rgba(0, 255, 157, 0.3)); /* very subtle */
+}

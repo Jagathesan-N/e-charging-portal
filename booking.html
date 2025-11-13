@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Book Slot — E-Charge</title>
+<link rel="stylesheet" href="css/style.css" />
+<style>
+body {
+  margin:0; padding:0;
+  font-family:'Segoe UI', Arial, sans-serif;
+  color:#fff;
+  overflow-x:hidden;
+  background:#0a0a0a;
+}
+
+/* Fullscreen glowing particle background */
+#bgCanvas {
+  position: fixed;
+  top:0; left:0;
+  width:100%; height:100%;
+  z-index:-1;
+  background: radial-gradient(circle at center, #0a0a0a 0%, #111 100%);
+}
+
+/* Header */
+.header {
+  position: relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:0 20px;
+  height:70px;
+  background:rgba(17,17,17,0.8);
+  box-shadow:0 4px 10px rgba(0,0,0,0.6);
+  backdrop-filter: blur(6px);
+}
+.header .back {
+  position: absolute;
+  left:16px;
+  top:50%;
+  transform:translateY(-50%);
+  background:none;
+  border:none;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+}
+.header .back svg { width:22px; height:22px; stroke:#1ed760; }
+.brand { text-align:center; flex:1; }
+.brand h1 { margin:0; font-size:22px; color:#1ed760; text-shadow:0 0 12px #1ed760; }
+.brand-logo {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 48px;
+  height: 48px;
+}
+
+/* Station Cards */
+.station-cards { display:flex; flex-wrap:wrap; gap:16px; margin:20px; }
+.station-card {
+  background: rgba(20,20,20,0.7);
+  border-radius:20px;
+  padding:20px;
+  flex:1 1 calc(50% - 16px);
+  cursor:pointer;
+  box-shadow:0 0 20px rgba(30,215,96,0.3);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  backdrop-filter: blur(8px);
+  border:1px solid rgba(30,215,96,0.4);
+}
+.station-card:hover { transform: translateY(-6px) scale(1.02); box-shadow:0 0 35px rgba(30,215,96,0.6); }
+.station-card.selected { border:2px solid #1ed760; box-shadow:0 0 28px #1ed760; background: rgba(30,30,30,0.85);}
+.station-card h3 { margin:0 0 8px; font-size:18px; color:#fff; }
+.station-card .small { font-size:13px; color:#aaa; }
+
+/* Booking Form */
+.booking-form {
+  max-width:450px; margin:20px auto;
+  background: rgba(25,25,25,0.75);
+  padding:25px; border-radius:20px;
+  box-shadow:0 0 25px rgba(30,215,96,0.4);
+  backdrop-filter: blur(12px);
+  border:1px solid rgba(30,215,96,0.3);
+}
+.booking-form label { display:block; margin-top:12px; font-weight:bold; color:#fff; }
+.booking-form input { width:100%; padding:12px; border-radius:12px; border:1px solid #333; background:#111; color:#fff; margin-top:6px; font-size:16px; }
+.booking-form input:focus { outline:none; border-color:#1ed760; box-shadow:0 0 12px #1ed760; }
+
+/* Port Grid */
+.port-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:12px; }
+.port { padding:14px; text-align:center; border-radius:12px; font-weight:bold; cursor:pointer; transition: transform 0.25s, box-shadow 0.25s, background 0.25s; }
+.port.available { background:#1ed760; color:#000; box-shadow:0 0 12px rgba(30,215,96,0.6); }
+.port.available:hover { transform:translateY(-3px); box-shadow:0 0 28px rgba(30,215,96,0.9); }
+.port.selected { border:2px solid #fff; box-shadow:0 0 20px #1ed760; }
+.port.unavailable { background:#555; color:#ccc; opacity:0.6; cursor:not-allowed; }
+
+/* Confirm Button */
+.booking-form .btn {
+  margin-top:16px; width:100%; padding:14px; font-weight:bold; background:#1ed760;
+  border:none; border-radius:12px; cursor:pointer; font-size:16px;
+  transition: transform 0.2s, background 0.2s, box-shadow 0.2s;
+  box-shadow:0 0 18px rgba(30,215,96,0.5);
+}
+.booking-form .btn:hover { background:#17c150; transform:translateY(-3px); box-shadow:0 0 32px rgba(30,215,96,0.9); }
+
+/* Booking Summary */
+.booking-summary {
+  max-width:450px; margin:20px auto;
+  background: rgba(25,25,25,0.75);
+  padding:20px; border-radius:20px;
+  box-shadow:0 0 28px rgba(30,215,96,0.5);
+  backdrop-filter: blur(12px);
+  border:1px solid rgba(30,215,96,0.3);
+}
+.booking-summary h3 { text-align:center; margin-top:0; font-weight:bold; color:#1ed760; text-shadow:0 0 12px #1ed760; }
+.booking-summary ul { list-style:none; padding:0; }
+.booking-summary li {
+  display:flex; justify-content:space-between; align-items:center;
+  padding:10px 0;
+  border-bottom:1px solid rgba(255,255,255,0.1);
+  color:#fff; opacity:0;
+  animation:fadeIn 0.5s forwards;
+}
+.booking-summary li:last-child { border-bottom:none; }
+.booking-summary li:nth-child(n) { animation-delay: calc(0.05s * var(--i)); }
+
+.remove-btn { cursor:pointer; color:#ff4d4d; font-size:14px; text-decoration:underline; margin-left:10px; }
+
+@keyframes fadeIn { to { opacity:1; } }
+
+@media(max-width:500px){ .station-card{ flex:1 1 100%; } }
+</style>
+</head>
+<body>
+
+<canvas id="bgCanvas"></canvas>
+
+<!-- Professional Toast notification -->
+<div id="toast" style="
+  position: fixed;
+  top: 30px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-20px);
+  background: rgba(20,20,20,0.95);
+  color: #1ed760;
+  padding: 14px 28px;
+  border-radius: 14px;
+  font-weight: bold;
+  font-size: 16px;
+  box-shadow: 0 0 20px rgba(30,215,96,0.7);
+  display: none;
+  opacity: 0;
+  z-index: 1000;
+  transition: all 0.4s ease;
+">
+  Booked Successfully!
+</div>
+
+<div class="header">
+  <button class="back" onclick="history.back()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="19" y1="12" x2="5" y2="12"/>
+      <polyline points="12 19 5 12 12 5"/>
+    </svg>
+  </button>
+  <div class="brand"><h1>Book Slot</h1></div>
+  <img src="images/logo.svg" alt="logo" class="brand-logo">
+</div>
+
+<div class="station-cards" id="stationCards">
+  <div class="station-card" data-station="GreenCharge Hub">
+    <h3>GreenCharge Hub</h3>
+    <div class="small">2.1 km • 24x7 • 6 ports</div>
+  </div>
+  <div class="station-card" data-station="RapidVolt Station">
+    <h3>RapidVolt Station</h3>
+    <div class="small">4.8 km • 6:00-22:00 • 4 ports</div>
+  </div>
+</div>
+
+<div class="booking-form">
+  <label for="date">Select Date:</label>
+  <input type="date" id="date" required />
+
+  <label for="time">Select Time:</label>
+  <input type="time" id="time" required />
+
+  <label>Select Port:</label>
+  <div class="port-grid" id="portGrid"></div>
+
+  <button class="btn" onclick="bookSlot()">Confirm Booking</button>
+</div>
+
+<div class="booking-summary" id="bookingSummary">
+  <h3>Your Bookings</h3>
+  <ul id="bookingList"></ul>
+</div>
+
+<script>
+// Particle background
+const canvas=document.getElementById('bgCanvas');
+const ctx=canvas.getContext('2d');
+let width=canvas.width=window.innerWidth;
+let height=canvas.height=window.innerHeight;
+const particles=[];
+for(let i=0;i<150;i++){
+  particles.push({x:Math.random()*width,y:Math.random()*height,radius:Math.random()*4+1,speedX:(Math.random()-0.5)*0.2,speedY:-Math.random()*0.3-0.1,opacity:Math.random()*0.5+0.3});
+}
+function drawParticles(){
+  ctx.clearRect(0,0,width,height);
+  particles.forEach(p=>{
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,p.radius,0,Math.PI*2);
+    ctx.fillStyle=`rgba(30,215,96,${p.opacity})`;
+    ctx.shadowColor=`rgba(30,215,96,${p.opacity})`;
+    ctx.shadowBlur=12;
+    ctx.fill();
+    p.x+=p.speedX; p.y+=p.speedY;
+    if(p.y<-10)p.y=height+10; if(p.x<-10)p.x=width+10; if(p.x>width+10)p.x=-10;
+  });
+  requestAnimationFrame(drawParticles);
+}
+drawParticles();
+window.addEventListener('resize',()=>{ width=canvas.width=window.innerWidth; height=canvas.height=window.innerHeight; });
+
+// Booking logic
+let selectedStation='GreenCharge Hub', selectedPort=null;
+const stationCards=document.querySelectorAll('.station-card');
+stationCards.forEach(card=>{ card.onclick=()=>{
+  selectedStation=card.dataset.station;
+  stationCards.forEach(c=>c.classList.remove('selected'));
+  card.classList.add('selected');
+  updatePortAvailability();
+}});
+stationCards[0].classList.add('selected');
+
+function loadBookings(){
+  const bookings=JSON.parse(localStorage.getItem('bookings')||'[]');
+  const list=document.getElementById('bookingList');
+  list.innerHTML='';
+  bookings.forEach((b,index)=>{
+    const li=document.createElement('li');
+    li.innerHTML=`${b.station} | ${b.date} at ${b.time} | Port ${b.port} <span class="remove-btn" onclick="removeBooking(${index})">[Remove]</span>`;
+    li.style.setProperty('--i',index);
+    list.appendChild(li);
+  });
+}
+
+function updatePortAvailability(){
+  const date=document.getElementById('date').value;
+  const portGrid=document.getElementById('portGrid');
+  portGrid.innerHTML='';
+  const bookings=JSON.parse(localStorage.getItem('bookings')||'[]').filter(b=>b.station===selectedStation && b.date===date).map(b=>b.port);
+  const totalPorts = selectedStation==='GreenCharge Hub'?6:4;
+  for(let i=1;i<=totalPorts;i++){
+    const div=document.createElement('div');
+    div.classList.add('port');
+    div.textContent=`Port ${i}`;
+    if(bookings.includes(i.toString())) div.classList.add('unavailable');
+    else{ div.classList.add('available'); div.onclick=()=>selectPort(i); }
+    portGrid.appendChild(div);
+  }
+  selectedPort=null;
+}
+
+function selectPort(port){
+  selectedPort=port;
+  document.querySelectorAll('.port').forEach(p=>p.classList.remove('selected'));
+  document.querySelectorAll('.port')[port-1].classList.add('selected');
+}
+
+// ✅ Updated bookSlot() with Payment Flow
+function bookSlot(){
+  const date = document.getElementById('date').value;
+  const time = document.getElementById('time').value;
+  if(!date || !time){ alert("Select date and time."); return; }
+  if(!selectedPort){ alert("Select a port."); return; }
+
+  const bookings = JSON.parse(localStorage.getItem('bookings') || '[]');
+  bookings.push({station: selectedStation, date, time, port:selectedPort});
+  localStorage.setItem('bookings', JSON.stringify(bookings));
+
+  const toast=document.getElementById('toast');
+  toast.textContent=`Booked ${selectedStation} on ${date} at ${time}, Port ${selectedPort}`;
+  toast.style.display='block';
+  
+  setTimeout(()=>{ 
+    toast.style.opacity=1; 
+    toast.style.transform="translateX(-50%) translateY(0)"; 
+  },50);
+
+  // ✅ PATCH: Redirect to payment page instead of status.html
+  setTimeout(()=>{
+    toast.style.opacity=0; 
+    toast.style.transform="translateX(-50%) translateY(-20px)";
+    setTimeout(()=>{
+      toast.style.display='none'; 
+      window.location.href='payment.html';
+    },400);
+  },2500);
+}
+
+function removeBooking(index){
+  const bookings=JSON.parse(localStorage.getItem('bookings')||'[]');
+  bookings.splice(index,1);
+  localStorage.setItem('bookings',JSON.stringify(bookings));
+  loadBookings();
+  updatePortAvailability();
+}
+
+document.getElementById('date').addEventListener('change',updatePortAvailability);
+loadBookings(); updatePortAvailability();
+</script>
+
+</body>
+</html>
